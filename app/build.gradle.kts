@@ -136,16 +136,6 @@ android {
             isMinifyEnabled = false
         }
     }
-    tasks.matching { it.name.startsWith("package") && it.name.contains("Release") }.configureEach {
-        doFirst {
-            check(
-                releaseKeystore?.isFile == true &&
-                    releaseStorePassword.isNotBlank() &&
-                    releaseKeyAlias.isNotBlank() &&
-                    releaseKeyPassword.isNotBlank()
-            ) { "Release signing is disabled: configure KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD via protected CI secrets." }
-        }
-    }
     lint {
         abortOnError = false
         checkReleaseBuilds = false
@@ -170,6 +160,17 @@ android {
         resources {
             excludes += setOf("META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES", "META-INF/AL2.0", "META-INF/LGPL2.1")
         }
+    }
+}
+
+tasks.matching { it.name.startsWith("package") && it.name.contains("Release") }.configureEach {
+    doFirst {
+        check(
+            releaseKeystore?.isFile == true &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+        ) { "Release signing is disabled: configure KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD via protected CI secrets." }
     }
 }
 
