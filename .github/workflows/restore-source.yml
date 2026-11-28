@@ -1,0 +1,91 @@
+name: Restore Android source from uploaded ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restore-source-main
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate and extract uploaded source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="DichGame-full-repo.zip"
+          test -f "$ARCHIVE" || { echo "::error::Không tìm thấy $ARCHIVE ở thư mục gốc."; exit 1; }
+          unzip -tq "$ARCHIVE"
+          EXTRACT_DIR="$RUNNER_TEMP/dichgame-source"
+          mkdir -p "$EXTRACT_DIR"
+          unzip -q "$ARCHIVE" -d "$EXTRACT_DIR"
+
+          PROJECT_ROOT=""
+          while IFS= read -r -d '' settings; do
+            candidate="$(dirname "$settings")"
+            if [[ -f "$candidate/app/build.gradle.kts" && -f "$candidate/tv/build.gradle.kts" ]]; then
+              PROJECT_ROOT="$candidate"
+              break
+            fi
+          done < <(find "$EXTRACT_DIR" -type f -name settings.gradle.kts -print0)
+
+          if [[ -z "$PROJECT_ROOT" ]]; then
+            echo "::error::ZIP không có cấu trúc Android mong đợi (settings.gradle.kts, app/build.gradle.kts, tv/build.gradle.kts)."
+            echo "Các file Gradle tìm thấy:"
+            find "$EXTRACT_DIR" -maxdepth 5 \( -name settings.gradle.kts -o -name build.gradle.kts -o -name gradlew \) -print | head -100
+            exit 1
+          fi
+
+          echo "Project root found: $PROJECT_ROOT"
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='keystore/' \
+            --exclude='*.jks' \
+            --exclude='*.keystore' \
+            --exclude='local.properties' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='DichGame-full-repo.zip' \
+            --exclude='README.md' \
+            --exclude='docs/' \
+            "$PROJECT_ROOT/" ./
+
+          # Remove any signing material already tracked in this public repository.
+          rm -rf keystore
+          rm -f debug.keystore.base64
+          rm -f "$ARCHIVE"
+
+          test -f app/build.gradle.kts
+          test -f tv/build.gradle.kts
+          test -f settings.gradle.kts
+          echo "Android phone and TV source trees restored."
+
+      - name: Commit restored source (without signing keys or archive)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Restore Android and TV source from uploaded archive"
+            git push origin HEAD:main
+          fi
