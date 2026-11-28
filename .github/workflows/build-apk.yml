@@ -1,0 +1,139 @@
+name: Build signed Android APKs
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source and Remote Play submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Verify Android source and native Remote Play engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f tv/build.gradle.kts
+          test -f third_party/chiaki-ng/CMakeLists.txt || {
+            echo "::error::Thiếu submodule chiaki-ng; không phát hành APK thiếu engine Remote Play."
+            exit 1
+          }
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Require protected release signing secrets
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Thiếu GitHub Actions secret: $name. Không dùng keystore cũ đã lộ hoặc mật khẩu mặc định."
+              exit 1
+            fi
+          done
+          KEYSTORE_FILE="$RUNNER_TEMP/dichgame-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          echo "KEYSTORE_FILE=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Calculate monotonic app build number
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_NO=$((2200 + GITHUB_RUN_NUMBER))
+          echo "build_no=$BUILD_NO" >> "$GITHUB_OUTPUT"
+          echo "tag=build-$BUILD_NO" >> "$GITHUB_OUTPUT"
+          echo "BUILD_NO=$BUILD_NO" >> "$GITHUB_ENV"
+
+      - name: Build phone and Android TV release APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle :app:assembleRelease :tv:assembleRelease -PbuildNo="$BUILD_NO" --no-daemon
+
+      - name: Verify signatures and collect APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          PHONE_APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | sort | grep -m1 'arm64-v8a' || true)"
+          if [[ -z "$PHONE_APK" ]]; then
+            PHONE_APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | sort | head -n 1)"
+          fi
+          TV_APK="$(find tv/build/outputs/apk/release -type f -name '*.apk' | sort | head -n 1)"
+          test -n "$PHONE_APK" && test -f "$PHONE_APK"
+          test -n "$TV_APK" && test -f "$TV_APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$APKSIGNER" verify --verbose "$PHONE_APK"
+          "$APKSIGNER" verify --verbose "$TV_APK"
+          cp "$PHONE_APK" release-files/DichGame.apk
+          cp "$TV_APK" release-files/DichGame-TV.apk
+          sha256sum release-files/*.apk | tee release-files/SHA256SUMS.txt
+
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DichGame-APKs-build-${{ steps.meta.outputs.build_no }}
+          path: release-files/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: DichGame ${{ steps.meta.outputs.tag }}
+          target_commitish: main
+          generate_release_notes: true
+          files: |
+            release-files/DichGame.apk
+            release-files/DichGame-TV.apk
+            release-files/SHA256SUMS.txt
