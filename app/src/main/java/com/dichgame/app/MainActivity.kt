@@ -24,7 +24,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Màn hình chính: chọn Dịch / Thuyết minh, bắt đầu, và vào các phần cài đặt. */
+/** Màn hình chính PS5Translator: thương hiệu gọn, chọn game và bắt đầu dịch. */
 class MainActivity : Activity() {
     private lateinit var p: Prefs
 
@@ -94,7 +94,7 @@ class MainActivity : Activity() {
         val con = PsStore.load(this)?.takeIf { it.players.isNotEmpty() }
         val content = Ui.vbox(this)
         val pad = Ui.dp(this, 16)
-        content.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 126))
+        content.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 24))
         content.apply {
             put(header(con != null), 4, 14)
             UpdateUi.banner(this@MainActivity)?.let { put(it, 0, 12) }
@@ -125,7 +125,6 @@ class MainActivity : Activity() {
         sv.isVerticalScrollBarEnabled = false
         sv.addView(content)
         root.addView(sv, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        root.addView(dock(), FrameLayout.LayoutParams(MATCH_PARENT, Ui.dp(this, 112), Gravity.BOTTOM))
         setContentView(root)
     }
 
@@ -135,14 +134,10 @@ class MainActivity : Activity() {
 
     private fun header(connected: Boolean): View {
         val row = Ui.hbox(this)
-        row.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, Ui.lp(Ui.dp(this, 64), Ui.dp(this, 64)))
         val col = Ui.vbox(this)
-        col.addView(Ui.tv(this, "Dịch Game", 25f, Ui.GOLD, true).apply { setTypeface(typeface, android.graphics.Typeface.BOLD_ITALIC) })
-        col.addView(Ui.tv(this, "by Huyy Đâyy", 14f, Ui.TEXT, true).apply { setTypeface(typeface, android.graphics.Typeface.BOLD_ITALIC) })
-        col.addView(Ui.tv(this, "★ Dịch game mọi lúc, mọi nơi ★", 11.5f, Ui.SUB).apply { maxLines = 1 })
+        col.addView(Ui.tv(this, "PS5Translator", 25f, Ui.GOLD, true).apply { setTypeface(typeface, android.graphics.Typeface.BOLD_ITALIC) })
+        col.addView(Ui.tv(this, "CONSOLE GAME TRANSLATOR", 11.5f, Ui.TEXT, true).apply { setTypeface(typeface, android.graphics.Typeface.BOLD_ITALIC) })
+        col.addView(Ui.tv(this, "Dịch game trực tiếp · MIỄN PHÍ", 11.5f, Ui.SUB).apply { maxLines = 1 })
         row.addView(col, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@MainActivity, 12) })
 
         row.addView(Ui.tv(this, "⚙", 28f, Ui.TEXT).apply {
@@ -212,9 +207,9 @@ class MainActivity : Activity() {
         game.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4))
         val gcol = Ui.vbox(this)
         gcol.addView(Ui.tv(this, name.ifEmpty { "Chưa chọn game" }, 15f, Ui.TEXT, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        gcol.addView(Ui.tv(this, "👑 " + vietHoaLabel(), 12.5f, Ui.GOLD, true))
+        gcol.addView(Ui.tv(this, vietHoaLabel(), 12.5f, Ui.GOLD, true))
         game.addView(gcol, Ui.lp(0, WRAP_CONTENT, 1f))
-        game.addView(Ui.tv(this, "Chọn ›", 13.5f, Ui.GOLD))
+        game.addView(Ui.tv(this, "Kho game ›", 13.5f, Ui.GOLD))
         game.setOnClickListener { open(KhoGameActivity::class.java) }
         c.addView(game)
 
