@@ -633,7 +633,7 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 7) {
-            Text("DICHGAME  /  iOS PREVIEW")
+            Text("PS5TRANSLATOR  /  iOS PREVIEW")
                 .font(.system(size: 10, weight: .bold)).tracking(2.5)
                 .foregroundStyle(Palette.gold.opacity(0.72))
             Text("Bản thử nghiệm: dịch ảnh do bạn chọn. Chưa hỗ trợ phủ phụ đề lên ứng dụng khác hoặc Remote Play.")
