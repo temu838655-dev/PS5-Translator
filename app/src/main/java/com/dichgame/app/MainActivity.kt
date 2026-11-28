@@ -116,9 +116,8 @@ class MainActivity : Activity() {
             more.addView(chip("🕹", "Kho game") { open(KhoGameActivity::class.java) }, Ui.lp(0, MATCH_PARENT, 1f))
             more.addView(chip("📦", "Gói Việt hoá") { open(PackActivity::class.java) }, tileLp(8))
             more.addView(chip("💡", "Hướng dẫn") { open(GuideActivity::class.java) }, tileLp(8))
-            more.addView(chip("👑", "Tính năng") { open(FeaturesActivity::class.java) }, tileLp(8))
             put(more, 0, 12)
-            put(Ui.tv(this@MainActivity, "Dịch game ${versionName()} · Chạy hoàn toàn trên máy bạn, chỉ gửi chữ ra ngoài khi bạn bật dịch AI.", 12f, Ui.SUB).apply { gravity = Gravity.CENTER }, 8, 0)
+            put(Ui.tv(this@MainActivity, "PS5Translator ${versionName()} · Dịch game trực tiếp, chỉ gửi dữ liệu ra ngoài khi bạn bật dịch AI.", 12f, Ui.SUB).apply { gravity = Gravity.CENTER }, 8, 0)
         }
         val root = FrameLayout(this)
         root.addView(GlowBackground(this), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -145,11 +144,7 @@ class MainActivity : Activity() {
         col.addView(Ui.tv(this, "by Huyy Đâyy", 14f, Ui.TEXT, true).apply { setTypeface(typeface, android.graphics.Typeface.BOLD_ITALIC) })
         col.addView(Ui.tv(this, "★ Dịch game mọi lúc, mọi nơi ★", 11.5f, Ui.SUB).apply { maxLines = 1 })
         row.addView(col, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@MainActivity, 12) })
-        row.addView(TextView(this).apply {
-            text = "👑"; textSize = 20f; gravity = Gravity.CENTER
-            background = Ui.bg(this@MainActivity, Color.parseColor("#1A1405"), 26, Ui.GOLD, 2)
-            setOnClickListener { open(FeaturesActivity::class.java) }
-        }, Ui.lp(Ui.dp(this, 52), Ui.dp(this, 52)))
+
         row.addView(Ui.tv(this, "⚙", 28f, Ui.TEXT).apply {
             gravity = Gravity.CENTER
             setOnClickListener { open(SettingsActivity::class.java) }
