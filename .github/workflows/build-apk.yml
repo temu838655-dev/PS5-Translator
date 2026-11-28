@@ -1,8 +1,10 @@
-name: Build signed Android APKs
+name: Build and release PS5-Translator APKs
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -114,14 +116,14 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
           "$APKSIGNER" verify --verbose "$PHONE_APK"
           "$APKSIGNER" verify --verbose "$TV_APK"
-          cp "$PHONE_APK" release-files/DichGame.apk
-          cp "$TV_APK" release-files/DichGame-TV.apk
+          cp "$PHONE_APK" release-files/PS5-Translator.apk
+          cp "$TV_APK" release-files/PS5-Translator-TV.apk
           sha256sum release-files/*.apk | tee release-files/SHA256SUMS.txt
 
       - name: Upload APK build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: DichGame-APKs-build-${{ steps.meta.outputs.build_no }}
+          name: PS5-Translator-APKs-build-${{ steps.meta.outputs.build_no }}
           path: release-files/*
           if-no-files-found: error
           retention-days: 14
@@ -130,7 +132,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: DichGame ${{ steps.meta.outputs.tag }}
+          name: PS5-Translator ${{ steps.meta.outputs.tag }}
           target_commitish: main
           generate_release_notes: true
           files: |
