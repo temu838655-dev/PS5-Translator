@@ -18,19 +18,19 @@ class UpdateTest {
 
     @Test fun assetUrlRequiresExactRepositoryReleasePath() {
         assertTrue(Update.validAssetUrl(
-            "https://github.com/temu838655-dev/DichGame/releases/download/build-1467/DichGame.apk",
+            "https://github.com/temu838655-dev/PS5-Translator/releases/download/build-1467/DichGame.apk",
             "DichGame.apk"
         ))
         assertFalse(Update.validAssetUrl(
-            "https://evil.example/temu838655-dev/DichGame/releases/download/build-1467/DichGame.apk",
+            "https://evil.example/temu838655-dev/PS5-Translator/releases/download/build-1467/DichGame.apk",
             "DichGame.apk"
         ))
         assertFalse(Update.validAssetUrl(
-            "https://github.com/temu838655-dev/DichGame/releases/download/build-1467/Other.apk",
+            "https://github.com/temu838655-dev/PS5-Translator/releases/download/build-1467/Other.apk",
             "DichGame.apk"
         ))
         assertFalse(Update.validAssetUrl(
-            "https://github.com/temu838655-dev/DichGame/releases/download/build-1467/DichGame.apk?download=1",
+            "https://github.com/temu838655-dev/PS5-Translator/releases/download/build-1467/DichGame.apk?download=1",
             "DichGame.apk"
         ))
     }
