@@ -5,10 +5,10 @@ local.properties
 .idea/
 app/libs/
 
-# Private Android signing material must never be committed (keep historical 1251+ compatibility keystore).
-keystore/*
+# Private Android signing material must never be committed.
+keystore/
 *.jks
-!keystore/dichgame.jks
 *.keystore
 *.p12
 *.pfx
+debug.keystore
