@@ -170,6 +170,7 @@ class KhoGameActivity : Activity() {
 
     private fun genreOf(name: String) = Catalog.genreOf(name)
 
+    /** Chọn game gọn: không chuyển người dùng qua nhập hoặc xuất file. */
     private fun detail(name: String) {
         val g = genreOf(name)
         val (sp, ge, co) = VietHoa.counts(name, g)
@@ -177,122 +178,27 @@ class KhoGameActivity : Activity() {
         val lines = VietHoa.linesFor(name).size
         Ui.sheet(this) { d ->
             val head = Ui.hbox(this@KhoGameActivity)
-            head.gravity = Gravity.TOP
-            val big = CoverView(this@KhoGameActivity, name)
-            Covers.get(this@KhoGameActivity, name) { b -> big.bmp = b }
-            head.addView(big, Ui.lp(Ui.dp(this@KhoGameActivity, 108), WRAP_CONTENT))
+            head.gravity = Gravity.CENTER_VERTICAL
+            val cover = CoverView(this@KhoGameActivity, name)
+            Covers.get(this@KhoGameActivity, name) { b -> cover.bmp = b }
+            head.addView(cover, Ui.lp(Ui.dp(this@KhoGameActivity, 104), WRAP_CONTENT))
             val info = Ui.vbox(this@KhoGameActivity)
-            info.addView(Ui.tv(this@KhoGameActivity, name, 21f, Ui.TEXT, true))
-            if (g.isNotEmpty()) info.addView(Ui.tv(this@KhoGameActivity, g.replaceFirstChar { it.uppercase() }, 13.5f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 2, 0))
-            val ps = Catalog.platformsOf(name).intersect(consolePlatforms.toSet())
-            if (ps.isNotEmpty()) {
-                val r = Ui.hbox(this@KhoGameActivity)
-                for (x in ps) r.addView(Ui.badge(this@KhoGameActivity, x.label), Ui.lp(WRAP_CONTENT, WRAP_CONTENT).apply { rightMargin = Ui.dp(this@KhoGameActivity, 6) })
-                info.addView(r, Ui.lpm(this@KhoGameActivity, 10, 0))
-            }
-            info.addView(Ui.tv(this@KhoGameActivity,
-                if (isViet(name)) "Có thuật ngữ theo game/series" else "Dịch AI theo thể loại",
-                13f, if (isViet(name)) Ui.GOLD else Ui.OK, true), Ui.lpm(this@KhoGameActivity, 10, 0))
-            head.addView(info, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@KhoGameActivity, 14) })
+            info.addView(Ui.tv(this@KhoGameActivity, name, 20f, Ui.TEXT, true))
+            info.addView(Ui.tv(this@KhoGameActivity, "Hồ sơ game đã sẵn sàng", 13f, Ui.OK, true), Ui.lpm(this@KhoGameActivity, 4, 0))
+            info.addView(Ui.tv(this@KhoGameActivity, if (isViet(name)) "Có thuật ngữ riêng cho game/series" else "Sẽ dịch bằng AI theo thể loại", 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 4, 0))
+            head.addView(info, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@KhoGameActivity, 12) })
             addView(head)
-            // Gói Việt hoá
-            val c = Ui.card(this@KhoGameActivity, 14)
-            c.addView(Ui.tv(this@KhoGameActivity, "📚  Thuật ngữ & câu mẫu", 16f, Ui.GOLD, true))
-            c.addView(Ui.tv(this@KhoGameActivity,
-                "Thuật ngữ: ${sp + ge + co}" + (if (sp > 0) " ($sp theo game/series, $ge theo thể loại, $co chung)" else " ($ge theo thể loại, $co chung)") +
-                    (if (cast.isNotEmpty()) "\nThẻ nhân vật: ${cast.size} người (xưng hô, giọng, nhịp nói)" else "\nChưa có thẻ nhân vật, bạn tự thêm được trong Gói Việt hoá") +
-                    "\nCâu mẫu dùng chung/series: $lines (ví dụ YOU DIED, Quest complete...)",
-                13.5f, Ui.TEXT), Ui.lpm(this@KhoGameActivity, 6, 0))
-            c.addView(Ui.tv(this@KhoGameActivity,
-                "Áp dụng khi dịch AI và dịch trên máy nhằm giữ cách gọi nhất quán. Đây là thuật ngữ và câu mẫu, không phải bản Việt hóa đầy đủ mọi hội thoại. Một số mục dùng chung cho series/thể loại. " +
-                    "Dữ liệu do dự án tự soạn, không phải bản dịch chính thức. Bạn có thể sửa hoặc nhập bộ câu riêng trong mục Gói Việt hoá.", 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 6, 0))
-            addView(c, Ui.lpm(this@KhoGameActivity, 12, 0))
-            val defaultPlatform = ps.firstOrNull() ?: Plat.PS5
-            var selectedPlatform = if (PackStore.gameName(p).equals(name, ignoreCase = true))
-                consolePlatforms.firstOrNull { it.name == p.selectedPlatform && (ps.isEmpty() || it in ps) } ?: defaultPlatform
-            else defaultPlatform
-            // File Việt hoá tải về: áp vào game này để khi chơi hiện đúng câu trong file
-            val mine = PackStore.lineCount(this@KhoGameActivity, name)
-            addView(Ui.button(this@KhoGameActivity, "📥  Nhập file Việt hoá của game này") {
-                d.dismiss()
-                this@KhoGameActivity.select(name, selectedPlatform)
-                setResult(RESULT_OK)
-                Toast.makeText(this@KhoGameActivity, "Đã chọn $name. File nhập vào sẽ áp dụng cho game này.", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this@KhoGameActivity, PackActivity::class.java).putExtra("import", true))
-            }, Ui.lpm(this@KhoGameActivity, 10, 0))
-            addView(Ui.tv(this@KhoGameActivity,
-                (if (mine > 0) "Đã có $mine câu Việt hoá bạn nhập cho game này. " else "") +
-                    "Tải file Việt hoá (en.json + vi.json, strings.xml, .srt...) rồi nhập vào đây: khi chơi, câu nào trên màn hình khớp câu trong file thì hiện đúng bản đó, như chơi bản Việt hoá trên máy tính.",
-                12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 6, 0))
-            // Cách chơi theo nền tảng
-            val start = selectedPlatform
-            val guide = Ui.tv(this@KhoGameActivity, RemotePlay.guide(start), 13f, Ui.TEXT)
-            val appsBox = Ui.vbox(this@KhoGameActivity)
-            val nguonBox = Ui.vbox(this@KhoGameActivity)
-            fun showNguon(pl: Plat, game: String) {
-                nguonBox.removeAllViews()
-                for (n in NguonVietHoa.forPlatform(pl)) {
-                    val row = Ui.vbox(this@KhoGameActivity)
-                    row.background = Ui.bg(this@KhoGameActivity, Ui.CARD2, 14, Ui.LINE, 1)
-                    val pd = Ui.dp(this@KhoGameActivity, 12)
-                    row.setPadding(pd, pd, pd, pd)
-                    row.addView(Ui.tv(this@KhoGameActivity, n.name, 14.5f, Ui.TEXT, true))
-                    row.addView(Ui.tv(this@KhoGameActivity, n.note, 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 2, 0))
-                    val br = Ui.hbox(this@KhoGameActivity)
-                    br.addView(Ui.button(this@KhoGameActivity, "Mở trang") { web(n.url) }, Ui.lp(0, WRAP_CONTENT, 1f))
-                    val su = NguonVietHoa.searchUrl(n, game)
-                    if (su != null) br.addView(Ui.button(this@KhoGameActivity, "Tìm game này") { web(su) },
-                        Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@KhoGameActivity, 8) })
-                    row.addView(br, Ui.lpm(this@KhoGameActivity, 8, 0))
-                    nguonBox.addView(row, Ui.lpm(this@KhoGameActivity, 6, 0))
-                }
-            }
-            fun showApps(pl: Plat) {
-                guide.text = RemotePlay.guide(pl)
-                appsBox.removeAllViews()
-                for (a in RemotePlay.forPlatform(pl)) appsBox.addView(Ui.button(this@KhoGameActivity, "${a.name}  ·  ${a.desc}") { openApp(a) }, Ui.lpm(this@KhoGameActivity, 6, 0))
-                showNguon(pl, name)
-            }
-            addView(Ui.tv(this@KhoGameActivity, "Cách chơi và dịch", 16f, Ui.TEXT, true), Ui.lpm(this@KhoGameActivity, 14, 6))
-            val pr = Ui.hbox(this@KhoGameActivity)
-            val hs = HorizontalScrollView(this@KhoGameActivity).apply { isHorizontalScrollBarEnabled = false; addView(pr) }
-            fun drawPlat(sel: Plat) {
-                pr.removeAllViews()
-                for (x in consolePlatforms) {
-                    val on = x == sel
-                    pr.addView(TextView(this@KhoGameActivity).apply {
-                        text = x.label; textSize = 13f; gravity = Gravity.CENTER
-                        setTextColor(if (on) Color.parseColor("#2A1A08") else Ui.TEXT)
-                        background = if (on) Ui.goldBg(this@KhoGameActivity, 16) else Ui.bg(this@KhoGameActivity, Ui.CARD2, 16, Ui.LINE, 1)
-                        setPadding(Ui.dp(this@KhoGameActivity, 14), Ui.dp(this@KhoGameActivity, 6), Ui.dp(this@KhoGameActivity, 14), Ui.dp(this@KhoGameActivity, 6))
-                        setOnClickListener { selectedPlatform = x; drawPlat(x); showApps(x) }
-                    }, Ui.lp(WRAP_CONTENT, WRAP_CONTENT).apply { rightMargin = Ui.dp(this@KhoGameActivity, 6) })
-                }
-            }
-            drawPlat(start)
-            addView(hs)
-            addView(guide, Ui.lpm(this@KhoGameActivity, 8, 0))
-            addView(appsBox)
-            showApps(start)
-            addView(Ui.tv(this@KhoGameActivity,
-                "Thông tin nền tảng chỉ để tham khảo, có thể đã thay đổi. Game PS4 chạy được trên PS5 và game Xbox One chạy được trên Xbox Series nhờ tương thích ngược.", 11.5f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 10, 0))
-            // Bản Việt hoá (mod) của cộng đồng: chỉ liên kết ra trang gốc, theo nền tảng đang chọn ở trên
-            addView(Ui.tv(this@KhoGameActivity, "Bản Việt hoá của cộng đồng", 16f, Ui.TEXT, true), Ui.lpm(this@KhoGameActivity, 14, 4))
-            addView(Ui.tv(this@KhoGameActivity,
-                "Các nhóm Việt hoá làm bản vá (mod) sửa chữ trong chính file game, cài vào game bạn đã có. Đó là việc khác với dịch phụ đề của app này; " +
-                    "dùng được cả hai cùng lúc. App chỉ mở trang gốc của họ, không tải hộ hay chép lại nội dung.", 12f, Ui.SUB))
-            addView(nguonBox, Ui.lpm(this@KhoGameActivity, 4, 0))
-            addView(Ui.tv(this@KhoGameActivity, NguonVietHoa.SAFETY, 11.5f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 8, 0))
-            // Chọn
-            addView(Ui.button(this@KhoGameActivity, "Chọn game này", true) { d.dismiss(); choose(name, false, selectedPlatform) }, Ui.lpm(this@KhoGameActivity, 16, 0))
-            addView(Ui.button(this@KhoGameActivity, "Chọn và dịch ngay") { d.dismiss(); choose(name, true, selectedPlatform) }, Ui.lpm(this@KhoGameActivity, 8, 0))
-            addView(Ui.button(this@KhoGameActivity, "Sao chép tên game") {
-                (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("game", name))
-                Toast.makeText(this@KhoGameActivity, "Đã sao chép: $name", Toast.LENGTH_SHORT).show()
-            }, Ui.lpm(this@KhoGameActivity, 8, 0))
+            val supported = Catalog.platformsOf(name)
+            val platform = if (PackStore.gameName(p).equals(name, true))
+                consolePlatforms.firstOrNull { it.name == p.selectedPlatform && (supported.isEmpty() || it in supported) }
+                    ?: consolePlatforms.firstOrNull { it in supported } ?: Plat.PS5
+            else consolePlatforms.firstOrNull { it in supported } ?: Plat.PS5
+            addView(Ui.tv(this@KhoGameActivity, "Thuật ngữ sẵn có: ${sp + ge + co} · Nhân vật: ${cast.size} · Câu mẫu: $lines", 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 10, 0))
+            addView(Ui.tv(this@KhoGameActivity, "Lưu ý: app nhận diện câu chữ trên màn hình rồi đối chiếu dữ liệu Việt hoá; câu không khớp vẫn được AI dịch.", 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 6, 0))
+            addView(Ui.button(this@KhoGameActivity, "Để sau") { d.dismiss(); choose(name, false, platform) }, Ui.lpm(this@KhoGameActivity, 14, 0))
+            addView(Ui.button(this@KhoGameActivity, "Bắt đầu dịch", true) { d.dismiss(); choose(name, true, platform) }, Ui.lpm(this@KhoGameActivity, 8, 0))
         }
     }
-
     private fun web(url: String) {
         try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {
             Toast.makeText(this, "Không mở được trình duyệt.", Toast.LENGTH_SHORT).show()
