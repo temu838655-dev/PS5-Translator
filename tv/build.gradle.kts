@@ -17,7 +17,13 @@ android {
         versionName = "1.2"
         buildConfigField("int", "BUILD_NO", "$buildNo")
     }
-    // Cùng cách ký với app điện thoại, xem app/build.gradle.kts.
+    // Release chỉ được ký bằng keystore được cấp qua GitHub Actions Secrets.
+    // Không có mật khẩu/alias/keystore mặc định trong source công khai.
+    val releaseKeystorePath = System.getenv("KEYSTORE_FILE").orEmpty()
+    val releaseKeystore = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
+    val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+    val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
+    val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
     signingConfigs {
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
@@ -26,27 +32,37 @@ android {
             keyPassword = "android"
         }
         create("release") {
-            storeFile = file(System.getenv("KEYSTORE_FILE") ?: "$rootDir/keystore/dichgame.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "dichgame123"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "dichgame"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "dichgame123"
+            if (releaseKeystore != null) storeFile = releaseKeystore
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
     buildTypes {
         release {
-            val releaseKs = file(System.getenv("KEYSTORE_FILE") ?: "$rootDir/keystore/dichgame.jks")
-            if (releaseKs.exists()) {
+            if (releaseKeystore?.isFile == true &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+            ) {
                 signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = false
         }
         debug {
-            val releaseKs = file(System.getenv("KEYSTORE_FILE") ?: "$rootDir/keystore/dichgame.jks")
-            signingConfig = when {
-                file("${rootDir}/debug.keystore").exists() -> signingConfigs.getByName("debugConfig")
-                releaseKs.exists() -> signingConfigs.getByName("release")
-                else -> signingConfigs.getByName("debug")
+            if (file("${rootDir}/debug.keystore").exists()) {
+                signingConfig = signingConfigs.getByName("debugConfig")
             }
+        }
+    }
+    tasks.matching { it.name.startsWith("package") && it.name.contains("Release") }.configureEach {
+        doFirst {
+            check(
+                releaseKeystore?.isFile == true &&
+                    releaseStorePassword.isNotBlank() &&
+                    releaseKeyAlias.isNotBlank() &&
+                    releaseKeyPassword.isNotBlank()
+            ) { "Release signing is disabled: configure KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD via protected CI secrets." }
         }
     }
     lint {
