@@ -55,16 +55,6 @@ android {
             }
         }
     }
-    tasks.matching { it.name.startsWith("package") && it.name.contains("Release") }.configureEach {
-        doFirst {
-            check(
-                releaseKeystore?.isFile == true &&
-                    releaseStorePassword.isNotBlank() &&
-                    releaseKeyAlias.isNotBlank() &&
-                    releaseKeyPassword.isNotBlank()
-            ) { "Release signing is disabled: configure KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD via protected CI secrets." }
-        }
-    }
     lint {
         abortOnError = false
         checkReleaseBuilds = false
@@ -77,4 +67,15 @@ android {
     buildFeatures { buildConfig = true }
     // Phần cập nhật trong app dùng chung với app điện thoại (update-common/)
     sourceSets.getByName("main").java.srcDir("$rootDir/update-common/src")
+}
+
+tasks.matching { it.name.startsWith("package") && it.name.contains("Release") }.configureEach {
+    doFirst {
+        check(
+            releaseKeystore?.isFile == true &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+        ) { "Release signing is disabled: configure KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD via protected CI secrets." }
+    }
 }
