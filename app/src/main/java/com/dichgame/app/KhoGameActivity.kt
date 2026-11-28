@@ -184,7 +184,7 @@ class KhoGameActivity : Activity() {
             head.addView(cover, Ui.lp(Ui.dp(this@KhoGameActivity, 104), WRAP_CONTENT))
             val info = Ui.vbox(this@KhoGameActivity)
             info.addView(Ui.tv(this@KhoGameActivity, name, 20f, Ui.TEXT, true))
-            info.addView(Ui.tv(this@KhoGameActivity, "Hồ sơ game đã sẵn sàng", 13f, Ui.OK, true), Ui.lpm(this@KhoGameActivity, 4, 0))
+            info.addView(Ui.tv(this@KhoGameActivity, "Đã chọn $name", 13f, Ui.OK, true), Ui.lpm(this@KhoGameActivity, 4, 0))
             info.addView(Ui.tv(this@KhoGameActivity, if (isViet(name)) "Có thuật ngữ riêng cho game/series" else "Sẽ dịch bằng AI theo thể loại", 12f, Ui.SUB), Ui.lpm(this@KhoGameActivity, 4, 0))
             head.addView(info, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@KhoGameActivity, 12) })
             addView(head)
