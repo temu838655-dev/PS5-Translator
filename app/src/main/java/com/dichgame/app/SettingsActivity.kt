@@ -21,7 +21,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Cài đặt: trang chính (Cài đặt) và các trang con (Giọng đọc, Phụ đề, Hồ sơ game, Nhật ký lỗi, Giới thiệu).
+ * Cài đặt PS5Translator: trang chính và các trang con (Giọng đọc, Phụ đề, Hồ sơ game, Nhật ký lỗi, Giới thiệu).
  * Trang "Cách dịch" ở [TranslateActivity].
  */
 class SettingsActivity : Activity() {
@@ -134,14 +134,14 @@ class SettingsActivity : Activity() {
             val ver = try { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() } catch (_: Exception) { "" }
             val buildLabel = if (BuildConfig.BUILD_NO > 0) "$ver (bản dựng ${BuildConfig.BUILD_NO})" else ver
             caption(
-                "Dịch Game là ứng dụng độc lập, không liên kết hoặc được tài trợ bởi Sony Interactive Entertainment, PlayStation hay bất kỳ nhà phát hành game nào.\nPhiên bản $buildLabel",
+                "PS5Translator là ứng dụng độc lập, không liên kết hoặc được tài trợ bởi Sony Interactive Entertainment, PlayStation hay bất kỳ nhà phát hành game nào.\nPhiên bản $buildLabel",
                 top = 14,
                 bottom = 8
             )
         }
     }
 
-    /** Banner thương hiệu Dịch Game viền vàng ở đầu trang Cài đặt; chạm để xem phiên bản & kiểm tra cập nhật. */
+    /** Banner thương hiệu PS5Translator viền vàng ở đầu trang Cài đặt; chạm để xem phiên bản & kiểm tra cập nhật. */
     private fun dichGameBanner(): View {
         val a = this
         val card = Ui.hbox(a)
