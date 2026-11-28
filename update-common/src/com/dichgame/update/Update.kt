@@ -9,7 +9,7 @@ import org.json.JSONArray
  * Mỗi bản phát hành tự động có tên "build-<số>" và số đó chính là số bản dựng ghi trong app (BuildConfig.BUILD_NO).
  */
 object Update {
-    const val REPO = "temu838655-dev/DichGame"
+    const val REPO = "temu838655-dev/PS5-Translator"
     const val API = "https://api.github.com/repos/$REPO/releases?per_page=20"
 
     /** Chỉ dùng khi kiểm thử bản debug trên máy giả lập: trỏ việc kiểm tra sang một máy chủ giả. Bản phát hành bỏ qua giá trị này. */
