@@ -27,14 +27,10 @@ import android.widget.Toast
  */
 class KhoGameActivity : Activity() {
     private lateinit var p: Prefs
-    private var tab = 0
     private var query = ""
     private var plat: Plat? = null
     private lateinit var chips: LinearLayout
-    private lateinit var tabs: LinearLayout
     private lateinit var grid: LinearLayout
-    private lateinit var statusRow: LinearLayout
-    private var status = 0 // 0 tất cả, 1 có gói Việt hoá riêng, 2 dịch AI theo thể loại
     private val vietMemo = HashMap<String, Boolean>()
     private val consolePlatforms = listOf(Plat.PS5, Plat.PS4, Plat.XBOX)
 
@@ -44,10 +40,9 @@ class KhoGameActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         p = Prefs(this)
-        tab = if (p.played.isEmpty()) 1 else 0
         // chỉ dùng cho bản debug: mở thẳng bộ lọc / chi tiết để chụp ảnh kiểm tra
         if (BuildConfig.DEBUG) {
-            intent.getStringExtra("plat")?.let { k -> plat = Plat.values().firstOrNull { it.name.equals(k, true) }; tab = 1 }
+            intent.getStringExtra("plat")?.let { k -> plat = Plat.values().firstOrNull { it.name.equals(k, true) } }
         }
         screen("Kho game Việt hoá") {
             put(Ui.tv(this@KhoGameActivity, "Thư viện game kèm thuật ngữ theo game/series và câu mẫu dùng chung. Nhãn thuật ngữ không có nghĩa game đã có bộ thoại Việt hóa hoàn chỉnh. DịchGame hỗ trợ PS5, PS4 và Xbox.", 13f, Ui.SUB), 0, 10)
@@ -61,23 +56,10 @@ class KhoGameActivity : Activity() {
             chips = Ui.hbox(this@KhoGameActivity)
             val hs = HorizontalScrollView(this@KhoGameActivity).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
             put(hs, 0, 10)
-            tabs = Ui.hbox(this@KhoGameActivity)
-            put(tabs, 0, 10)
-            statusRow = Ui.hbox(this@KhoGameActivity)
-            put(statusRow, 0, 10)
-            val row = Ui.hbox(this@KhoGameActivity)
-            row.addView(Ui.button(this@KhoGameActivity, "＋  Game khác") { custom() }, Ui.lp(0, WRAP_CONTENT, 1f))
-            row.addView(Ui.button(this@KhoGameActivity, "📦  Gói Việt hoá") {
-                startActivity(Intent(this@KhoGameActivity, PackActivity::class.java))
-            }, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@KhoGameActivity, 10) })
-            put(row, 0, 14)
 
             grid = Ui.vbox(this@KhoGameActivity)
             put(grid, 0, 0)
-            put(Ui.switchRow(this@KhoGameActivity, "Tải ảnh bìa game",
-                "Chỉ gửi tên game tới Steam và Wikipedia để lấy ảnh bìa (ưu tiên ảnh dọc, không có thì ảnh ngang), rồi lưu trên máy. Game không tìm được ảnh dùng ảnh vẽ sẵn. Ảnh bìa thuộc về nhà phát hành.", p.covers) { p.covers = it; fill() }, 14, 0)
             drawChips()
-            drawTabs()
             fill()
         }
         if (BuildConfig.DEBUG) intent.getStringExtra("detail")?.let { n -> Catalog.GAMES.firstOrNull { it.first.contains(n, true) }?.let { detail(it.first) } }
@@ -100,37 +82,20 @@ class KhoGameActivity : Activity() {
         }
     }
 
-    private fun drawTabs() {
-        tabs.removeAllViews()
-        tabs.addView(Ui.segmented(this, listOf("Đã chơi", "Tất cả"), tab) { tab = it; drawTabs(); fill() }, Ui.lp(MATCH_PARENT, WRAP_CONTENT))
-    }
-
-    /** Ba tab trạng thái có số đếm: Tất cả / Việt hoá (gói riêng của game) / Dịch AI (theo thể loại). */
-    private fun drawStatus(all: Int, viet: Int, ai: Int) {
-        statusRow.removeAllViews()
-        statusRow.addView(Ui.segmented(this, listOf("Tất cả $all", "Thuật ngữ riêng $viet", "AI theo thể loại $ai"), status) { status = it; fill() }, Ui.lp(MATCH_PARENT, WRAP_CONTENT))
-    }
-
     private fun fill() {
         grid.removeAllViews()
         val q = query.lowercase()
         val known = Catalog.GAMES.map { it.first }.toSet()
-        val base = if (tab == 0) p.played else Catalog.GAMES.map { it.first }
+        val base = Catalog.GAMES.map { it.first }
         val pool = base.filter { n ->
             (q.isEmpty() || n.lowercase().contains(q)) &&
                 (plat == null || n !in known || Catalog.runsOn(n, plat!!)) // game tự thêm luôn hiện
         }
-        val viet = pool.count { isViet(it) }
-        drawStatus(pool.size, viet, pool.size - viet)
-        val list = when (status) {
-            1 -> pool.filter { isViet(it) }
-            2 -> pool.filter { !isViet(it) }
-            else -> pool
-        }
+        val list = pool
         if (list.isEmpty()) {
             grid.addView(Ui.tv(this,
-                if (tab == 0 && q.isEmpty() && plat == null) "Chưa có game nào. Chọn ở tab Tất cả, hoặc bấm Game khác để nhập tên game bạn đang chơi."
-                else "Không thấy game này. Thử bỏ bộ lọc nền tảng, hoặc bấm Game khác để nhập tên.", 14f, Ui.SUB), Ui.lpm(this, 12, 0))
+                if (q.isEmpty() && plat == null) "Kho game đang được cập nhật. Hãy thử lại sau."
+                else "Không tìm thấy game. Thử bỏ bộ lọc nền tảng hoặc đổi từ khóa.", 14f, Ui.SUB), Ui.lpm(this, 12, 0))
             return
         }
         val cur = PackStore.gameName(p)
