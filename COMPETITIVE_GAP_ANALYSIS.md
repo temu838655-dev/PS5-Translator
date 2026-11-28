@@ -151,3 +151,37 @@ Không lấy số lượng game của đối thủ làm số liệu của dự �
 - Main commit: https://github.com/temu838655-dev/DichGame/commit/a373a90212eab60788b51bb7bc64e74b29b3a627
 - Main CI #1913: https://github.com/temu838655-dev/DichGame/actions/runs/45708105647
 - Security PR #85: https://github.com/temu838655-dev/DichGame/pull/85
+
+
+---
+
+## Audit tiếp tục — 2026-11-28 (repository PS5-Translator)
+
+### Trạng thái source và phát hành đã xác minh
+- ZIP `DichGame-full-repo.zip` đã được giải nén vào cấu trúc repository; source Android phone ở `app/`, Android TV ở `tv/`, shared updater ở `update-common/`. ZIP đã được xóa khỏi nhánh hiện tại sau khi khôi phục.
+- Source đa nền tảng gồm `ios/`, `windows/`, `samsung/`, `webos/`, nhưng có source không đồng nghĩa có bản cài đặt production.
+- Git submodule `third_party/chiaki-ng` đã được ghim vào repository chính thức `chiaki-ng/chiaki-ng` tại commit `43728af2e639fecb8a7af1cd68c29820a40de973`; build release yêu cầu checkout submodule.
+- In-app updater và test URL đã được đổi từ repository cũ `temu838655-dev/DichGame` sang `temu838655-dev/PS5-Translator`.
+- Đã thêm workflow khôi phục source và workflow build APK phone/TV. Workflow khôi phục source run #2 thành công; run #1 thất bại do hai lần push cạnh tranh non-fast-forward. Không có GitHub Release nào trong repository tại lần kiểm tra này.
+- Workflow phát hành yêu cầu bốn secrets ký mới: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Chưa có bằng chứng secrets đã cấu hình, build APK mới hoặc release được tạo.
+- Keystore cũ và file ZIP đã bị xóa khỏi nhánh hiện tại; lịch sử Git công khai chưa được viết lại. Keystore cũ phải coi là đã lộ và không được dùng để ký bản phát hành mới.
+
+### Đối chiếu lại phạm vi tính năng
+- Catalog nguồn có 201 dòng tên game; đây là số game có thể chọn, **không phải** số game có bộ thoại Việt hóa hoàn chỉnh.
+- Inventory trước đó ghi nhận 33 nhóm glossary trong `VietHoa.kt` và 81 nhóm trong `VietHoaPlus.kt`; bộ nhớ câu có 58 dòng chung và 18 dòng đặc thù trên 6 nhóm franchise. Chưa có bằng chứng 201 game đều có phrase pack.
+- PS5 Tiếng Việt công bố 196 game trong catalog, 31 game có bộ câu Việt hóa và 165 game có hướng dẫn Dịch AI tại thời điểm audit 2026-11-26. So sánh số catalog không chứng minh độ phủ bản dịch tương đương.
+- Android đã có source cho OCR, Gemini/CloudAPI, KeyRing xoay khóa, ASR, TTS, Remote Play, game profiles/packs và Android TV receiver. Tuy nhiên, code tồn tại không chứng minh chất lượng end-to-end hoặc tương thích console/TV thật.
+- Windows hiện là ứng dụng WPF dịch ảnh/chụp thủ công; chưa có bằng chứng Windows Graphics Capture liên tục, overlay game và luồng dịch trực tiếp tương đương Android.
+- iOS hiện mới ở mức source/preview và dịch ảnh chọn tay; chưa có Remote Play tích hợp, OCR liên tục hoặc phụ đề nổi toàn hệ thống đã xác minh.
+- Samsung Tizen và LG webOS có source/installer riêng, nhưng chưa có release production và kiểm thử trên TV vật lý được xác nhận. Không quảng bá là hỗ trợ ổn định cho mọi model.
+- Hosted Knowledge Base/community sync, xác thực người dùng, moderation/reviewer và đồng bộ end-to-end vẫn chưa hoàn tất.
+- OCR ba dòng, vùng UI tách biệt, độ trễ thật, độ chính xác AI/ASR, đồng bộ TTS và độ ổn định dài phiên chưa có corpus hoặc thiết bị thật đủ để đánh dấu PASS.
+
+### Khoảng cách ưu tiên còn lại
+1. **P0 — Release/security:** tạo keystore mới, cấu hình đủ bốn Actions secrets; hoàn tất phương án chuyển người dùng từ chứng thư cũ; dọn lịch sử Git đã chứa keystore/ZIP hoặc xử lý theo quy trình GitHub phù hợp; build và xác minh chữ ký phone/TV APK.
+2. **P1 — Chất lượng Android:** chạy OCR → matching/pack → Gemini fallback → subtitle → TTS → TV receiver end-to-end; đo độ trễ, câu bỏ sót, trùng câu, pin/RAM và phục hồi mạng.
+3. **P1 — Kho game:** công bố số pack thật theo game, version, scope, license, coverage evidence; không dùng số catalog làm số game đã Việt hóa.
+4. **P2 — Desktop/iOS:** bổ sung capture liên tục, vùng OCR, overlay, Remote Play và pipeline ký/phát hành trước khi tuyên bố parity với desktop app của đối thủ.
+5. **P2 — TV:** kiểm thử pairing, reconnect, latency, quyền overlay và audio route trên Android TV, LG webOS và Samsung Tizen thật.
+
+**Kết luận:** PS5-Translator hiện có nền tảng Android giàu tính năng và catalog rộng, nhưng chưa đạt parity đã được chứng minh với PS5 Tiếng Việt. Khoảng cách lớn nhất hiện tại không phải thiếu một nút dịch cơ bản; đó là độ phủ bộ câu theo game, xác minh end-to-end trên thiết bị thật, desktop capture/overlay, và một bản release có chữ ký an toàn.
