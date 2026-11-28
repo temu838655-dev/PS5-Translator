@@ -147,10 +147,9 @@ class SettingsActivity : Activity() {
         val card = Ui.hbox(a)
         card.background = Ui.bg(a, Color.parseColor("#211F1C"), 18, Ui.GOLD_EDGE, 1.5f)
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 16), Ui.dp(a, 12))
-        card.addView(ImageView(a).apply {
-            setImageResource(R.drawable.ic_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Biểu tượng PS5Translator"
+        card.addView(Ui.tv(a, "PS5", 17f, Color.parseColor("#241707"), true).apply {
+            gravity = Gravity.CENTER
+            background = Ui.goldBg(a, 16)
         }, Ui.lp(Ui.dp(a, 58), Ui.dp(a, 58)))
         val col = Ui.vbox(a)
         col.addView(Ui.tv(a, "PS5TRANSLATOR", 20f, Ui.GOLD, true).apply {
