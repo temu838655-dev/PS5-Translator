@@ -14,7 +14,7 @@ Dịch phụ đề game và phim sang tiếng Việt ngay trên màn hình, có 
 
 - `app/` – app điện thoại Android (`com.dichgame.app`): chụp màn hình, đọc chữ (OCR), dịch, hiện bản dịch nổi.
 - `tv/` – app nhận phụ đề cho Android TV / Google TV (`com.dichgame.tv`), vẽ nổi trên hình HDMI.
-- `keystore/` – khóa ký APK mặc định (xem mục "Khóa ký").
+- Khóa ký phát hành – chỉ lấy từ GitHub Actions Secrets; không lưu keystore trong repository.
 - `.github/workflows/build-apk.yml` – tự build toàn bộ trên GitHub.
 
 ## Tính năng (app điện thoại)
