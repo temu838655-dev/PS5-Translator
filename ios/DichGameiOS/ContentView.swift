@@ -26,6 +26,7 @@ struct ContentView: View {
     @State private var busy = false
     @State private var error = ""
     @State private var savedKeys = false
+    @State private var showSettings = false
     @State private var showKeys = false
     @State private var speaker = AVSpeechSynthesizer()
     @AppStorage("dichgame.tv.ip") private var tvIP = ""
@@ -93,7 +94,6 @@ struct ContentView: View {
                         webTVPanel
                         lgInstallPanel
                         samsungInstallPanel
-                        settingsPanel
                         footer
                     }
                     .frame(maxWidth: 690)
@@ -105,6 +105,19 @@ struct ContentView: View {
                 .scrollIndicators(.hidden)
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(isPresented: $showSettings) {
+            AppSettingsView(
+                keys: $keys,
+                game: $game,
+                originalLanguage: $originalLanguage,
+                tvSize: $tvSize,
+                tvSpeak: $tvSpeak,
+                onSaveKeys: {
+                    SecureKeys.save(keys)
+                    savedKeys = true
+                }
+            )
         }
         .preferredColorScheme(.dark)
         .onChange(of: scenePhase) { _, phase in if phase == .background { webTV.stop() } }
@@ -127,13 +140,15 @@ struct ContentView: View {
                     .tracking(2.1).foregroundStyle(Palette.gold)
             }
             Spacer()
-            Image(systemName: "sparkles")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(Palette.gold)
-                .padding(13)
-                .background(Palette.card, in: Circle())
-                .overlay(Circle().stroke(Palette.line, lineWidth: 1))
-                .accessibilityLabel("Giao diện DichGame")
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Palette.gold)
+                    .padding(13)
+                    .background(Palette.card, in: Circle())
+                    .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+            }
+            .accessibilityLabel("Cài đặt")
         }
     }
 
@@ -613,40 +628,6 @@ struct ContentView: View {
                 try await TVLink.send(ip: ip, token: token, text: text, size: size, speak: speak, clear: clear)
                 tvStatus = "TV đã nhận lệnh"
             } catch { tvStatus = error.localizedDescription }
-        }
-    }
-
-    private var settingsPanel: some View {
-        panel(title: "Kết nối Gemini", subtitle: "Khóa chỉ lưu trong Keychain của iPhone", icon: "lock.shield.fill") {
-            HStack {
-                Group {
-                    if showKeys {
-                        TextField("Khóa Gemini, cách nhau bằng dấu phẩy", text: $keys)
-                    } else {
-                        SecureField("Nhập khóa Gemini", text: $keys)
-                    }
-                }
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .font(.system(size: 13))
-                Button {
-                    showKeys.toggle()
-                } label: {
-                    Image(systemName: showKeys ? "eye.slash" : "eye")
-                        .foregroundStyle(Palette.gold)
-                }
-                .accessibilityLabel(showKeys ? "Ẩn khóa" : "Hiện khóa")
-            }
-            .padding(.horizontal, 12).frame(height: 48)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
-            Button {
-                SecureKeys.save(keys)
-                savedKeys = true
-            } label: {
-                Label(savedKeys ? "Đã lưu trong Keychain" : "Lưu khóa an toàn",
-                      systemImage: savedKeys ? "checkmark.shield" : "key.fill")
-                    .font(.system(size: 13, weight: .semibold))
-            }
-            .foregroundStyle(Palette.gold)
         }
     }
 
