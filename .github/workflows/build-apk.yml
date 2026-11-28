@@ -61,7 +61,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          set +o pipefail
           yes | sdkmanager --licenses >/dev/null
+          LICENSE_STATUS=${PIPESTATUS[1]}
+          set -o pipefail
+          if [[ "$LICENSE_STATUS" -ne 0 ]]; then
+            echo "::error::Không thể chấp nhận giấy phép Android SDK."
+            exit "$LICENSE_STATUS"
+          fi
           sdkmanager \
             "platforms;android-34" \
             "build-tools;34.0.0" \
