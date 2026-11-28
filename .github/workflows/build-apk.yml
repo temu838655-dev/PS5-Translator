@@ -43,8 +43,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Use preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_HOME:-}" || ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" && ! -x "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" ]]; then
+            echo "::error::Android SDK/cmdline-tools không có sẵn trên GitHub runner."
+            exit 1
+          fi
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          "$SDKMANAGER" --version
 
       - name: Install Android build packages
         shell: bash
@@ -77,7 +88,7 @@ jobs:
               exit 1
             fi
           done
-          KEYSTORE_FILE="$RUNNER_TEMP/dichgame-release.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/ps5-translator-release.jks"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           test -s "$KEYSTORE_FILE"
           echo "KEYSTORE_FILE=$KEYSTORE_FILE" >> "$GITHUB_ENV"
@@ -136,6 +147,6 @@ jobs:
           target_commitish: main
           generate_release_notes: true
           files: |
-            release-files/DichGame.apk
-            release-files/DichGame-TV.apk
+            release-files/PS5-Translator.apk
+            release-files/PS5-Translator-TV.apk
             release-files/SHA256SUMS.txt
