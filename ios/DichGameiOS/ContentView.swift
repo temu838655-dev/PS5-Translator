@@ -133,9 +133,9 @@ struct ContentView: View {
             }
             .frame(width: 51, height: 51)
             VStack(alignment: .leading, spacing: 3) {
-                Text("DICHGAME").font(.system(size: 18, weight: .black, design: .rounded))
+                Text("PS5TRANSLATOR").font(.system(size: 18, weight: .black, design: .rounded))
                     .tracking(2.3).foregroundStyle(Palette.cream)
-                Text("CONSOLE TRANSLATOR")
+                Text("CONSOLE GAME TRANSLATOR")
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .tracking(2.1).foregroundStyle(Palette.gold)
             }
