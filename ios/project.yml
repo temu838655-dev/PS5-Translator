@@ -1,0 +1,53 @@
+name: DichGameiOS
+options:
+  bundleIdPrefix: com.dichgame
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+packages:
+  CSSH2:
+    url: https://github.com/Lakr233/libssh2-spm.git
+    revision: d211fdf8587532cd952927d9f9f3f5167ce6a77f
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.19
+targets:
+  DichGameiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: DichGameiOS
+        excludes: [dichgame-lg.ipk, DichGame-Samsung-source.zip, vd_tizen_dev_author_ca.cer, vd_tizen_dev_public2.crt]
+      - path: DichGameiOS/dichgame-lg.ipk
+        optional: true
+        buildPhase: resources
+      - path: DichGameiOS/DichGame-Samsung-source.zip
+        optional: true
+        buildPhase: resources
+      - path: DichGameiOS/vd_tizen_dev_author_ca.cer
+        buildPhase: resources
+      - path: DichGameiOS/vd_tizen_dev_public2.crt
+        buildPhase: resources
+    dependencies:
+      - package: ZIPFoundation
+      - package: CSSH2
+        product: CSSH2
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: DichGame
+        NSLocalNetworkUsageDescription: DichGame kết nối TV trong mạng nội bộ để gửi phụ đề.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dichgame.ios
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "DichGame kết nối TV trong mạng nội bộ để gửi phụ đề."
+        INFOPLIST_KEY_CFBundleDisplayName: "DichGame"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+        SUPPORTS_MACCATALYST: NO
