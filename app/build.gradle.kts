@@ -29,6 +29,14 @@ val downloadSherpa by tasks.registering {
     }
 }
 
+// Release chỉ được ký bằng keystore được cấp qua GitHub Actions Secrets.
+// Không có mật khẩu/alias/keystore mặc định trong source công khai.
+val releaseKeystorePath = System.getenv("KEYSTORE_FILE").orEmpty()
+val releaseKeystore = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
+val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
+val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
+
 android {
     namespace = "com.dichgame.app"
     compileSdk = 34
@@ -98,13 +106,6 @@ android {
             }
         }
     }
-    // Release chỉ được ký bằng keystore được cấp qua GitHub Actions Secrets.
-    // Không có mật khẩu/alias/keystore mặc định trong source công khai.
-    val releaseKeystorePath = System.getenv("KEYSTORE_FILE").orEmpty()
-    val releaseKeystore = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
-    val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
-    val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
-    val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
     signingConfigs {
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
