@@ -42,33 +42,37 @@ Trong lúc chạy, thông báo có 3 nút: **Chỉnh/Khóa khung**, **Dịch men
 
 ## Build trên GitHub
 
-1. Tạo repo mới trên GitHub, đẩy **toàn bộ** thư mục này lên (nhớ cả thư mục ẩn `.github` và thư mục `keystore`).
-   Dùng dòng lệnh: `git init && git add -A && git commit -m "Dịch game" && git branch -M main && git remote add origin <địa chỉ repo> && git push -u origin main`
-2. Vào tab **Actions** › workflow **Build APK**. Nó chạy tự động mỗi lần đẩy code, hoặc bấm **Run workflow**.
-3. Khi xong có 2 file APK:
-   - mục **Artifacts** của lần chạy (`DichGame-APKs`), và
-   - mục **Releases** của repo (khi đẩy lên nhánh `main`/`master` hoặc gắn tag `v*`), tải thẳng được bằng điện thoại.
+Mã nguồn Android và Android TV hiện nằm trực tiếp trong repository:
+- `app/` — ứng dụng điện thoại Android.
+- `tv/` — ứng dụng nhận phụ đề Android TV / Google TV.
+- `update-common/` — logic cập nhật dùng chung.
+- `third_party/chiaki-ng/` — Git submodule của engine Remote Play; workflow phải checkout submodule.
 
-| File | Dùng cho |
-| --- | --- |
-| `DichGame.apk` | Cài lên điện thoại Android (chip arm64, tức hầu hết điện thoại từ Android 8 trở lên). Đây là bản chính, có cả Remote Play trong app |
-| `DichGame-TV.apk` | Cài lên Android TV |
+Không tải ZIP lên rồi chờ GitHub tự giải nén. Nếu cần khôi phục từ ZIP, dùng workflow **Restore Android source from uploaded ZIP** trong tab Actions. Workflow này giải nén vào đúng thư mục, không chép keystore và xóa ZIP khỏi nhánh hiện tại sau khi khôi phục.
 
-Mỗi lần phát hành chỉ có hai file trên. Workflow tự xóa các bản `build-N` cũ, chỉ giữ 2 bản mới nhất. Tên hai file (`DichGame.apk`, `DichGame-TV.apk`) và tag `build-N` là thứ app dùng để tự tìm bản mới, đừng đổi. Cần bản debug hay bản cho chip 32-bit thì build tay bằng `gradle :app:assembleDebug` hoặc `:app:assembleRelease` (file nằm trong `app/build/outputs/apk/`).
+### Phát hành APK
 
-Phát hành bản có số phiên bản: `git tag v2.0 && git push origin v2.0`.
-Mỗi bản dựng trên nhánh `main` có số thứ tự (`build-N`), số này được ghi vào app (versionCode = 20 + N) để app biết có bản mới hơn khi bấm **Kiểm tra bản mới**. Cài đè lên bản cũ được vì cùng khóa ký.
+Workflow: `.github/workflows/build-apk.yml`
+- Chạy thủ công: GitHub repository → **Actions** → **Build signed Android APKs** → **Run workflow**.
+- Hoặc đẩy tag phiên bản dạng `v*`.
+- Build dùng JDK 17, Gradle 8.7, Android SDK 34, NDK 28.2 và CMake 3.22.1.
+- Workflow build cả app điện thoại và TV, kiểm tra chữ ký APK, tạo checksum SHA-256, tải artifact và phát hành GitHub Release.
+- Tên file phát hành: `DichGame.apk`, `DichGame-TV.apk`.
+- Số build bắt đầu từ dải 2201 để tránh hạ versionCode so với các bản build cũ. Không tự ý đổi quy tắc versionCode/tag vì chức năng tự cập nhật dựa vào tag `build-N`.
 
-### Khóa ký
+### Cấu hình ký APK — bắt buộc
 
-**CẢNH BÁO BẢO MẬT (2026-11-26):** repository này đang ở chế độ public và `keystore/dichgame.jks` đã được commit vào Git. Vì vậy khóa ký dùng cho các bản APK cũ (bao gồm build-1872) phải được coi là **đã lộ/không còn bí mật**. Không dùng khóa này để ký một sản phẩm mới có yêu cầu bảo mật cao; người có bản sao keystore có thể ký APK giả cùng package và cùng chứng thư.
+Trước khi chạy workflow phát hành, chủ repository phải tạo một keystore mới và thêm đủ bốn GitHub Actions secrets tại **Settings → Secrets and variables → Actions**:
+- `KEYSTORE_BASE64`: nội dung Base64 của keystore mới.
+- `KEYSTORE_PASSWORD`: mật khẩu keystore.
+- `KEY_ALIAS`: alias đã tạo.
+- `KEY_PASSWORD`: mật khẩu alias.
 
-Workflow đã được sửa theo nguyên tắc fail-closed: **Release công khai mới sẽ bị từ chối nếu thiếu đủ 4 GitHub Actions secrets**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Build kiểm thử PR vẫn có thể dùng keystore test trong repo; không cài APK PR làm bản phát hành.
+Workflow giải mã keystore vào thư mục tạm của runner. Không commit file keystore, Base64, mật khẩu hoặc khóa API vào repository.
 
-Lưu ý tương thích quan trọng:
-- Nếu đưa chính keystore cũ đã lộ vào Secrets, người dùng vẫn cập nhật đè được, nhưng rủi ro khóa ký bị lộ **không được khắc phục**.
-- Nếu chuyển sang khóa mới, Android sẽ không cho cài đè APK cũ bằng cùng package ID/chứng thư khác. Người dùng hiện tại cần một kế hoạch chuyển đổi có sao lưu/khôi phục dữ liệu và cài đặt lại; không được tự ý đổi khóa trước khi có kế hoạch này.
-- Không commit keystore hoặc mật khẩu ký vào Git. Khóa bí mật phải được lưu ngoài repository, giới hạn quyền truy cập và có bản sao lưu an toàn.
+**CẢNH BÁO:** Keystore lịch sử `keystore/dichgame.jks` từng được commit trong repository public và phải coi là đã lộ. File đã được xóa khỏi nhánh hiện tại và Gradle không còn mật khẩu mặc định, nhưng lịch sử Git cũ chưa được viết lại. Không dùng khóa cũ để ký bản phát hành mới.
+
+Nếu đổi sang keystore mới, Android sẽ không cho cài đè lên APK cũ được ký bằng chứng thư khác. Người dùng cài bản cũ cần sao lưu dữ liệu, gỡ bản cũ và cài lại bản ký mới; phải kiểm tra quy trình này trên thiết bị thật trước khi tuyên bố cập nhật liền mạch. Không phát hành công khai khi thiếu bốn secrets.
 
 ## Ghép TV
 
