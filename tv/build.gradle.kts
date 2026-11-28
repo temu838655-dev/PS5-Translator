@@ -6,6 +6,14 @@ plugins {
 // Số bản dựng do GitHub Actions truyền vào (-PbuildNo=<số lần chạy>), build ở máy thì là 0.
 val buildNo = (project.findProperty("buildNo") as String?)?.toIntOrNull() ?: 0
 
+// Release chỉ được ký bằng keystore được cấp qua GitHub Actions Secrets.
+// Không có mật khẩu/alias/keystore mặc định trong source công khai.
+val releaseKeystorePath = System.getenv("KEYSTORE_FILE").orEmpty()
+val releaseKeystore = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
+val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
+val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
+
 android {
     namespace = "com.dichgame.tv"
     compileSdk = 34
@@ -17,13 +25,6 @@ android {
         versionName = "1.2"
         buildConfigField("int", "BUILD_NO", "$buildNo")
     }
-    // Release chỉ được ký bằng keystore được cấp qua GitHub Actions Secrets.
-    // Không có mật khẩu/alias/keystore mặc định trong source công khai.
-    val releaseKeystorePath = System.getenv("KEYSTORE_FILE").orEmpty()
-    val releaseKeystore = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
-    val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
-    val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
-    val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
     signingConfigs {
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
