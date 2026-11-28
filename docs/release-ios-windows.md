@@ -2,7 +2,7 @@
 
 ## Trang tải
 
-**[GitHub Releases](https://github.com/temu838655-dev/DichGame/releases)**
+**[GitHub Releases](https://github.com/temu838655-dev/PS5-Translator/releases)**
 
 | Nền tảng | Tag / tệp | Tình trạng |
 |---|---|---|
