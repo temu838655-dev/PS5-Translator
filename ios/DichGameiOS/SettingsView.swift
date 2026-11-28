@@ -181,13 +181,15 @@ private struct TranslationSettingsView: View {
                 Text("Khóa API được lưu trong Keychain trên iPhone. Có thể nhập nhiều khóa, phân cách bằng dấu phẩy hoặc xuống dòng.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Group {
-                    if reveal {
-                        TextEditor(text: $keys).frame(minHeight: 110)
-                    } else {
-                        SecureField("Nhập một hoặc nhiều khóa Gemini", text: $keys, axis: .vertical)
-                            .lineLimit(3...6)
-                    }
+                if reveal {
+                    TextEditor(text: $keys)
+                        .frame(minHeight: 110)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } else {
+                    SecureField("Nhập khóa Gemini", text: $keys)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 }
                 Button(reveal ? "Ẩn khóa" : "Hiện khóa") { reveal.toggle() }
                 Button {
