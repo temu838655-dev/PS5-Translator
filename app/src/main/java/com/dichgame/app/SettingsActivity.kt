@@ -150,16 +150,16 @@ class SettingsActivity : Activity() {
         card.addView(ImageView(a).apply {
             setImageResource(R.drawable.ic_logo)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Biểu tượng Dịch Game"
+            contentDescription = "Biểu tượng PS5Translator"
         }, Ui.lp(Ui.dp(a, 58), Ui.dp(a, 58)))
         val col = Ui.vbox(a)
-        col.addView(Ui.tv(a, "DỊCH GAME", 20f, Ui.GOLD, true).apply {
+        col.addView(Ui.tv(a, "PS5TRANSLATOR", 20f, Ui.GOLD, true).apply {
             letterSpacing = 0.04f
         })
-        col.addView(Ui.tv(a, "by Huyy Đâyy", 14f, Color.parseColor("#F7DFB5"), false).apply {
+        col.addView(Ui.tv(a, "CONSOLE GAME TRANSLATOR", 11.5f, Color.parseColor("#F7DFB5"), true).apply {
             setTypeface(typeface, Typeface.ITALIC)
         })
-        col.addView(Ui.tv(a, "Dịch game mọi lúc mọi nơi", 12.5f, Color.parseColor("#D5D2CD")).apply {
+        col.addView(Ui.tv(a, "Dịch game trực tiếp · MIỄN PHÍ", 12.5f, Color.parseColor("#D5D2CD")).apply {
             setPadding(0, Ui.dp(a, 2), 0, 0)
         })
         card.addView(col, Ui.lp(0, WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(a, 14) })
@@ -931,7 +931,7 @@ class SettingsActivity : Activity() {
         screen("Giới thiệu") {
             val ver = try { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() } catch (_: Exception) { "?" }
             group("Phiên bản", 16, 4) {
-                addView(Ui.tv(a, "Dịch Game $ver" + (if (BuildConfig.BUILD_NO > 0) " (bản dựng ${BuildConfig.BUILD_NO})" else ""), 16.5f, Ui.TEXT, true))
+                addView(Ui.tv(a, "PS5Translator $ver" + (if (BuildConfig.BUILD_NO > 0) " (bản dựng ${BuildConfig.BUILD_NO})" else ""), 16.5f, Ui.TEXT, true))
                 addView(Ui.tv(a, "Có bản mới thì app tự báo khi mở, và cập nhật ngay trong app, không cần ra trình duyệt.", 13.5f, Ui.SUB), Ui.lpm(a, 6, 0))
                 row(Ui.button(a, "Kiểm tra bản mới", true) { UpdateUi.show(a, check = true) }, 14, 4)
             }
