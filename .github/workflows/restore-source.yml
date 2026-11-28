@@ -89,3 +89,5 @@ jobs:
             git commit -m "Restore Android and TV source from uploaded archive"
             git push origin HEAD:main
           fi
+
+# Re-run extraction workflow when this workflow is updated on main.
