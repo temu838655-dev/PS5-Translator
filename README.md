@@ -2,7 +2,7 @@
 
 ## Tải ứng dụng
 
-**[Mở GitHub Releases](https://github.com/temu838655-dev/DichGame/releases)**
+**[Mở GitHub Releases](https://github.com/temu838655-dev/PS5-Translator/releases)**
 
 - **DịchGame Android:** cài file `DichGame.apk` trên điện thoại Android.
 - **DichGame TV:** cài `DichGame-TV.apk` trên Android TV / Google TV nếu muốn nhận phụ đề từ điện thoại.
